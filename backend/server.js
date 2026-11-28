@@ -1,20 +1,23 @@
 const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
+const { pool } = require('./src/config/db');
 
-const { pool, testConnection } = require('./src/config/db');
+const authRoutes = require('./src/routes/authRoutes');
+const phimRoutes = require('./src/routes/phimRoutes');
+const suatChieuRoutes = require('./src/routes/suatChieuRoutes');
+const datVeRoutes = require('./src/routes/datVeRoutes');
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-const authRoutes = require('./src/routes/authRoutes');
-
-app.use(cors());
-app.use(express.json());
-
+// Đăng ký các tuyến API
 app.use('/api/auth', authRoutes);
+app.use('/api/phim', phimRoutes);
+app.use('/api/suat-chieu', suatChieuRoutes);
+app.use('/api', datVeRoutes);
 
 app.get('/', (req, res) => {
   res.json({
@@ -41,7 +44,6 @@ app.get('/api/health-db', async (req, res) => {
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, async () => {
+app.listen(PORT, () => {
   console.log(`Server đang chạy tại http://localhost:${PORT}`);
-  await testConnection();
 });

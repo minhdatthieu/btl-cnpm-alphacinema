@@ -27,3 +27,10 @@ exports.requireRole = (...roles) => {
     next();
   };
 };
+
+exports.requireAdmin = (req, res, next) => {
+  if (!req.user || req.user.vaiTro !== 'Admin') {
+    return res.status(403).json({ message: 'Chỉ Quản trị viên (Admin) mới có quyền thực hiện thao tác này.' });
+  }
+  next();
+};

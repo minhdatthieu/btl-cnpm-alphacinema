@@ -1,20 +1,32 @@
-import { useState } from 'react';
-import { Tabs, Input, Row, Col, Card, Tag, Button, Empty } from 'antd';
+import { useState, useEffect } from 'react';
+import { Tabs, Input, Row, Col, Card, Tag, Button, Empty, Spin, message } from 'antd';
 import { useNavigate } from 'react-router-dom';
-
-const DANH_SACH_PHIM_MAU = [
-  { id: 1, ten: 'Lật Mặt 8', thoiLuong: 120, gioiHanTuoi: 'T13', trangThai: 'DangChieu' },
-  { id: 2, ten: 'Thám Tử Lừng Danh Conan', thoiLuong: 110, gioiHanTuoi: 'P', trangThai: 'DangChieu' },
-  { id: 3, ten: 'Vùng Đất Câm Lặng', thoiLuong: 105, gioiHanTuoi: 'T16', trangThai: 'DangChieu' },
-  { id: 4, ten: 'Hành Tinh Cát 3', thoiLuong: 155, gioiHanTuoi: 'T13', trangThai: 'SapChieu' }
-];
+import axiosClient from '../../api/axiosClient';
 
 function HomePage() {
+  const [danhSachPhim, setDanhSachPhim] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('DangChieu');
   const [tuKhoa, setTuKhoa] = useState('');
   const navigate = useNavigate();
 
-  const danhSachLoc = DANH_SACH_PHIM_MAU.filter(
+  useEffect(() => {
+    const taiDanhSachPhim = async () => {
+      try {
+        setLoading(true);
+        const res = await axiosClient.get('/phim');
+        setDanhSachPhim(res.data);
+      } catch (error) {
+        message.error('Không tải được danh sách phim từ máy chủ.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    taiDanhSachPhim();
+  }, []);
+
+  const danhSachLoc = danhSachPhim.filter(
     (phim) =>
       phim.trangThai === tab &&
       phim.ten.toLowerCase().includes(tuKhoa.toLowerCase())
@@ -50,8 +62,12 @@ function HomePage() {
         />
       </div>
 
-      {danhSachLoc.length === 0 ? (
-        <Empty description="Không tìm thấy bộ phim nào phù hợp" style={{ marginTop: 48 }} />
+      {loading ? (
+        <div style={{ textAlign: 'center', padding: 48 }}>
+          <Spin size="large" />
+        </div>
+      ) : danhSachLoc.length === 0 ? (
+        <Empty description="Không tìm thấy bộ phim nào phù hợp" style={{ marginTop: 40 }} />
       ) : (
         <Row gutter={[20, 20]}>
           {danhSachLoc.map((phim) => (
@@ -79,6 +95,7 @@ function HomePage() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   <div>
                     <Tag color="orange">{phim.gioiHanTuoi}</Tag>
+                    {phim.theLoai && <Tag color="blue">{phim.theLoai}</Tag>}
                   </div>
                   <div style={{ fontWeight: 'bold', fontSize: 16 }}>{phim.ten}</div>
                   <div style={{ color: '#64748b', fontSize: 13 }}>
