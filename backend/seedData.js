@@ -61,18 +61,18 @@ async function seedData() {
         [phim1]
       );
 
-      // Suất còn hiệu lực (ngày mai lúc 19:30 và 21:45)
+      // Suất còn hiệu lực (1 năm sau lúc 19:30 và 20:00)
       const [suatMoi] = await pool.query(
         `INSERT INTO SuatChieu (phimId, phongId, batDau, ketThuc, giaCoBan)
-         VALUES (?, 1, CONCAT(DATE_ADD(CURDATE(), INTERVAL 1 DAY), ' 19:30:00'), CONCAT(DATE_ADD(CURDATE(), INTERVAL 1 DAY), ' 21:30:00'), 85000)`,
+        VALUES (?, 1, CONCAT(DATE_ADD(CURDATE(), INTERVAL 365 DAY), ' 19:30:00'), CONCAT(DATE_ADD(CURDATE(), INTERVAL 365 DAY), ' 21:30:00'), 85000)`,
         [phim1]
       );
 
-      await pool.query(
-        `INSERT INTO SuatChieu (phimId, phongId, batDau, ketThuc, giaCoBan)
-         VALUES (?, 2, CONCAT(DATE_ADD(CURDATE(), INTERVAL 1 DAY), ' 20:00:00'), CONCAT(DATE_ADD(CURDATE(), INTERVAL 1 DAY), ' 21:50:00'), 100000)`,
-        [phim2]
-      );
+await pool.query(
+  `INSERT INTO SuatChieu (phimId, phongId, batDau, ketThuc, giaCoBan)
+   VALUES (?, 2, CONCAT(DATE_ADD(CURDATE(), INTERVAL 365 DAY), ' 20:00:00'), CONCAT(DATE_ADD(CURDATE(), INTERVAL 365 DAY), ' 21:50:00'), 100000)`,
+  [phim2]
+);
 
       // Đánh dấu mẫu 2 ghế C4, C5 của suất mới tạo thành 'DaDat'
       const [ghes] = await pool.query("SELECT id FROM Ghe WHERE phongId = 1 AND ten IN ('C4', 'C5')");
